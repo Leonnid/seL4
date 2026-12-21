@@ -23,6 +23,12 @@
 #include <model/statedata.h>
 #include <string.h>
 #include <kernel/traps.h>
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+extern word_t ksBarrierSite;
+extern word_t ksIbpbCount[5];
+extern word_t ksRsbCount[5];
+void x86_print_barrier_counts(void);
+#endif
 #include <arch/machine.h>
 #ifdef ENABLE_SMP_SUPPORT
 #include <smp/ipi.h>
@@ -102,6 +108,18 @@ exception_t handleUnknownSyscall(word_t w)
         return EXCEPTION_NONE;
     }
     if (w == SysDebugDumpScheduler) {
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+        word_t barrier_arg = getRegister(NODE_STATE(ksCurThread), capRegister);
+        if (barrier_arg == 1) {
+            ksBarrierSite = 0;
+            for (word_t i = 0; i < 5; i++) {
+                ksIbpbCount[i] = 0;
+                ksRsbCount[i] = 0;
+            }
+            return EXCEPTION_NONE;
+        }
+        x86_print_barrier_counts();
+#endif
 #ifdef CONFIG_DEBUG_BUILD
         debug_dumpScheduler();
 #endif
@@ -588,6 +606,9 @@ exception_t handleSyscall(syscall_t syscall)
                 mcsPreemptionPoint();
                 checkInterrupt(/* was_interrupt_entry */ false);
             }
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+            ksBarrierSite = 3;
+#endif
             break;
 
         case SysRecv:
@@ -601,6 +622,9 @@ exception_t handleSyscall(syscall_t syscall)
         case SysReplyRecv:
             handleReply();
             handleRecv(true, true);
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+            ksBarrierSite = 4;
+#endif
             break;
 
 #else /* CONFIG_KERNEL_MCS */
@@ -621,6 +645,9 @@ exception_t handleSyscall(syscall_t syscall)
                 break;
             }
             handleRecv(true, true);
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+            ksBarrierSite = 4;
+#endif
             break;
         }
 

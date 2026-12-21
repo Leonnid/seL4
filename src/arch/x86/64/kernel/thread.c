@@ -28,6 +28,9 @@ void Arch_switchToThread(tcb_t *tcb)
     if (config_set(CONFIG_KERNEL_X86_RSB_ON_CONTEXT_SWITCH)) {
         x86_flush_rsb();
     }
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+    ksBarrierSite = 0;
+#endif
 }
 
 BOOT_CODE void Arch_configureIdleThread(tcb_t *tcb)

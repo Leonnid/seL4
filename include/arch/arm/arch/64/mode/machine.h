@@ -18,6 +18,7 @@
 #include <machine/io.h>
 #include <mode/machine_pl2.h>
 #include <mode/hardware.h>
+#include <xpd_vspace_barrier.h>
 
 #define CNTPCT   "cntpct_el0"
 #define CNTV_CTL "cntv_ctl_el0"
@@ -185,6 +186,7 @@ static inline void setCurrentUserVSpaceRoot(ttbr_t ttbr)
         MSR("ttbr0_el1", ttbr.words[0]);
     }
     isb();
+    xpd_vspace_barrier();
 }
 
 static inline word_t getVTTBR(void)

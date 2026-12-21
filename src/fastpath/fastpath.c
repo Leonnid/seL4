@@ -6,6 +6,9 @@
 
 #include <config.h>
 #include <fastpath/fastpath.h>
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+extern word_t ksBarrierSite;
+#endif
 
 #ifdef CONFIG_BENCHMARK_TRACK_KERNEL_ENTRIES
 #include <benchmark/benchmark_track.h>
@@ -225,6 +228,9 @@ void NORETURN fastpath_call(word_t cptr, word_t msgInfo)
     /* Dest thread is set Running, but not queued. */
     thread_state_ptr_set_tsType_np(&dest->tcbState,
                                    ThreadState_Running);
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+    ksBarrierSite = 1;
+#endif
     switchToThread_fp(dest, cap_pd, stored_hw_asid);
 
     msgInfo = wordFromMessageInfo(seL4_MessageInfo_set_capsUnwrapped(info, 0));
@@ -539,6 +545,9 @@ void NORETURN fastpath_reply_recv(word_t cptr, word_t msgInfo)
 
         /* Dest thread is set Running, but not queued. */
         thread_state_ptr_set_tsType_np(&caller->tcbState, ThreadState_Running);
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+        ksBarrierSite = 2;
+#endif
         switchToThread_fp(caller, cap_pd, stored_hw_asid);
 
         msgInfo = wordFromMessageInfo(seL4_MessageInfo_set_capsUnwrapped(info, 0));

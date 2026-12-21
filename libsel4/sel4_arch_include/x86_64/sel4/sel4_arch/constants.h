@@ -59,6 +59,9 @@
 
 #define seL4_LargePageBits      21
 #define seL4_HugePageBits       30
+/* x86_64 kernel log buffer is one large page. Other architectures define this
+ * in the same header; without it track_kernel_entries does not compile. */
+#define seL4_LogBufferSize      (LIBSEL4_BIT(seL4_LargePageBits))
 #define seL4_NumASIDPoolsBits    3
 #define seL4_ASIDPoolBits       12
 #define seL4_ASIDPoolIndexBits 9

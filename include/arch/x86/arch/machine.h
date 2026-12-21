@@ -420,9 +420,21 @@ static inline void x86_disable_ibrs(void)
     x86_wrmsr(IA32_SPEC_CTRL_MSR, IA32_SPEC_CTRL_MSR_STIBP);
 }
 
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+extern word_t ksBarrierSite;
+extern word_t ksIbpbCount[5];
+extern word_t ksRsbCount[5];
+void x86_print_barrier_counts(void);
+#endif
+
 static inline void x86_ibpb(void)
 {
     x86_wrmsr(IA32_PRED_CMD_MSR, 1);
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+    if (ksBarrierSite >= 1 && ksBarrierSite <= 4) {
+        ksIbpbCount[ksBarrierSite]++;
+    }
+#endif
 }
 
 static inline void x86_flush_rsb(void)
@@ -452,6 +464,11 @@ static inline void x86_flush_rsb(void)
         : [stack_amount]"i"(sizeof(word_t) * iter)
         : "cc"
     );
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+    if (ksBarrierSite >= 1 && ksBarrierSite <= 4) {
+        ksRsbCount[ksBarrierSite]++;
+    }
+#endif
 }
 
 /* sysenter entry point */

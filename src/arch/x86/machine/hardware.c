@@ -179,3 +179,20 @@ BOOT_CODE bool_t init_ibrs(void)
     }
     return true;
 }
+
+#ifdef CONFIG_KERNEL_X86_BARRIER_COUNT
+word_t ksBarrierSite;
+word_t ksIbpbCount[5];
+word_t ksRsbCount[5];
+
+void x86_print_barrier_counts(void)
+{
+    static const char *const sites[5] = {
+        "other", "fast-call", "fast-reply", "slow-call", "slow-reply"
+    };
+    for (word_t i = 0; i < 5; i++) {
+        printf("%s: IBPB %lu, RSB %lu\n",
+               sites[i], (unsigned long)ksIbpbCount[i], (unsigned long)ksRsbCount[i]);
+    }
+}
+#endif

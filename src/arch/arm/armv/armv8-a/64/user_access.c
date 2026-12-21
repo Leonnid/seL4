@@ -17,13 +17,19 @@
 #define EL1PCEN  BIT(1)
 #define EL1PCTEN BIT(0)
 
+/* PMUv3 fine-grained EL0 enables (DDI 0487): EN alone is not enough for
+ * PMCCNTR_EL0 / event counters on Cortex-A76 and later. */
 #define PMUSERENR_EL0_EN BIT(0)
+#define PMUSERENR_EL0_SW BIT(1)
+#define PMUSERENR_EL0_CR BIT(2)
+#define PMUSERENR_EL0_ER BIT(3)
 
 static void check_export_pmu(void)
 {
 #if defined CONFIG_EXPORT_PMU_USER || defined CONFIG_ENABLE_BENCHMARKS
-    /* allow PL0 to access the PMU */
-    uint32_t val = PMUSERENR_EL0_EN;
+    /* allow EL0 to program PMCR and read cycle/event counters */
+    uint32_t val = PMUSERENR_EL0_EN | PMUSERENR_EL0_SW | PMUSERENR_EL0_CR
+                   | PMUSERENR_EL0_ER;
     MSR("PMUSERENR_EL0", val);
 #endif
 }

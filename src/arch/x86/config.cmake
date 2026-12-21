@@ -315,6 +315,13 @@ config_option(
   DEFAULT OFF
   DEPENDS "KernelArchX86")
 
+config_option(
+  KernelX86BarrierCount
+  KERNEL_X86_BARRIER_COUNT
+  "Count IBPB and RSB flushes on IPC call and reply switches."
+  DEFAULT OFF
+  DEPENDS "KernelArchX86")
+
 if(KernelSel4ArchIA32)
   set(KernelSetTLSBaseSelf ON)
   math(EXPR KernelPaddrUserTop "0xffff0000")

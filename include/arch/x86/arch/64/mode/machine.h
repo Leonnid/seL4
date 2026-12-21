@@ -12,6 +12,7 @@
 #include <arch/machine/cpu_registers.h>
 #include <arch/model/smp.h>
 #include <arch/machine.h>
+#include <xpd_vspace_barrier.h>
 
 /*
  * SYSEXIT  0F 35     ; Return to compatibility mode from fast system call.
@@ -120,6 +121,7 @@ static inline void setCurrentUserVSpaceRoot(paddr_t addr, word_t pcid)
 #else
     setCurrentVSpaceRoot(addr, pcid);
 #endif
+    xpd_vspace_barrier();
 }
 
 /* GDT installation */
